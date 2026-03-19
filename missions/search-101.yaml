@@ -1,0 +1,25 @@
+id: search-101
+title: "The Text Hunter"
+track: search
+level: 2
+scenario: |
+  A log file has been generated with thousands of entries. 
+  You need to find a specific error message: 'DATABASE_FAILURE'.
+payloads:
+  windows:
+    setup: |
+      $content = 1..100 | ForEach-Object { "LOG_ENTRY_$_: INFO - System OK" }
+      $content += "LOG_ENTRY_101: ERROR - DATABASE_FAILURE at 0x882"
+      $content += 102..200 | ForEach-Object { "LOG_ENTRY_$_: INFO - System OK" }
+      Set-Content -Path 'system.log' -Value $content
+    task: "Find the line containing 'DATABASE_FAILURE' in 'system.log'."
+    validation: "($LASTEXITCODE -eq 0) -and (Select-String -Path system.log -Pattern 'DATABASE_FAILURE')"
+    hint: "Use 'Select-String' to search for text in files."
+  unix:
+    setup: |
+      for i in {1..100}; do echo "LOG_ENTRY_$i: INFO - System OK" >> system.log; done
+      echo "LOG_ENTRY_101: ERROR - DATABASE_FAILURE at 0x882" >> system.log
+      for i in {102..200}; do echo "LOG_ENTRY_$i: INFO - System OK" >> system.log; done
+    task: "Find the line containing 'DATABASE_FAILURE' in 'system.log'."
+    validation: "grep 'DATABASE_FAILURE' system.log"
+    hint: "Use 'grep' to search for patterns in files."

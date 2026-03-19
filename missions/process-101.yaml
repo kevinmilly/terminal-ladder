@@ -1,0 +1,18 @@
+id: process-101
+title: "The Rogue Process"
+track: processes
+level: 3
+scenario: |
+  A background process is taking up resources. 
+  You need to find the process named 'calc' (or 'Calculator') and stop it.
+payloads:
+  windows:
+    setup: "Start-Process calc.exe"
+    task: "Find the process for 'Calculator' and stop it."
+    validation: "!(Get-Process -Name calc -ErrorAction SilentlyContinue)"
+    hint: "Use 'Get-Process' and 'Stop-Process'."
+  unix:
+    setup: "sleep 1000 & # Simulated rogue process"
+    task: "Find the process running 'sleep 1000' and stop it."
+    validation: "! pgrep -f 'sleep 1000'"
+    hint: "Use 'ps' and 'kill' (or 'pkill')."

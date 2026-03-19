@@ -1,0 +1,27 @@
+id: pipes-101
+title: "The Counter"
+track: pipes
+level: 2
+scenario: |
+  A service log contains multiple 'CRITICAL' errors. 
+  You need to count exactly how many 'CRITICAL' lines exist in the file.
+payloads:
+  windows:
+    setup: |
+      $content = 1..10 | ForEach-Object { "INFO: Heartbeat $_" }
+      $content += "CRITICAL: Database down"
+      $content += "CRITICAL: Disk full"
+      $content += "CRITICAL: Memory low"
+      Set-Content -Path 'service.log' -Value $content
+    task: "Count the lines containing 'CRITICAL' in 'service.log'. Your output must show the number."
+    validation: "((Select-String -Path service.log -Pattern 'CRITICAL').Count -eq 3)"
+    hint: "Pipe the results of 'Select-String' to 'Measure-Object'."
+  unix:
+    setup: |
+      for i in {1..10}; do echo "INFO: Heartbeat $i" >> service.log; done
+      echo "CRITICAL: Database down" >> service.log
+      echo "CRITICAL: Disk full" >> service.log
+      echo "CRITICAL: Memory low" >> service.log
+    task: "Count the lines containing 'CRITICAL' in 'service.log'."
+    validation: "test $(grep 'CRITICAL' service.log | wc -l) -eq 3"
+    hint: "Pipe 'grep' to 'wc -l'."

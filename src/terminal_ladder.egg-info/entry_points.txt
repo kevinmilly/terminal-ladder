@@ -1,0 +1,2 @@
+[console_scripts]
+terminal-ladder = terminal_ladder.main:app
