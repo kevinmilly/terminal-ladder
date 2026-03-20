@@ -22,7 +22,7 @@ console = Console()
 store = StateStore()
 
 def get_mission_path(mission_id: str) -> Path:
-    return Path(__file__).parent.parent.parent / "missions" / f"{mission_id}.yaml"
+    return Path(__file__).parent / "missions" / f"{mission_id}.yaml"
 
 @app.callback(invoke_without_command=True)
 def main(ctx: typer.Context):
@@ -131,7 +131,7 @@ def run(mission_id: Annotated[str, typer.Argument()] = "navigation-101"):
 @app.command()
 def list():
     """List available missions."""
-    mission_dir = Path(__file__).parent.parent.parent / "missions"
+    mission_dir = Path(__file__).parent / "missions"
     profile = store.get_profile()
     completed = profile.completed_missions if profile else []
     

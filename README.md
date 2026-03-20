@@ -8,26 +8,42 @@ Terminal-first training product that takes users from basic command-line navigat
 - **Safe Labs:** Each mission runs in a disposable temporary directory.
 - **Mission-Based Learning:** YAML-defined missions with setup, tasks, and state-based validation.
 
-## Quick Start
+## Easy Start (No Setup Required)
 
-1. Install dependencies:
+If you have Python installed, just run:
+
+- **Windows:** Double-click `run.ps1` (or run `./run.ps1` in PowerShell)
+- **Mac/Linux:** Run `bash run.sh`
+
+These scripts will automatically create a virtual environment, install dependencies, and launch the app.
+
+## Professional Installation (Recommended)
+
+If you have [pipx](https://github.com/pypa/pipx) installed:
+
+```bash
+pipx install .
+```
+
+This installs `terminal-ladder` globally as a command-line tool.
+
+## Manual Setup
+
+1. Create a virtual environment:
    ```bash
-   uv pip install -e .
+   python -m venv .venv
+   source .venv/bin/activate  # or .venv\Scripts\activate on Windows
    ```
 
-2. Check your environment:
+2. Install:
    ```bash
-   terminal-ladder info
+   pip install -e .
    ```
 
-3. Run the first mission:
+3. Run:
    ```bash
-   terminal-ladder run navigation-101
+   terminal-ladder
    ```
-
-## Creating Missions
-
-Add new YAML files to the `missions/` directory. Each mission must define `payloads` for different platform/shell combinations.
 
 Example Payload:
 ```yaml
