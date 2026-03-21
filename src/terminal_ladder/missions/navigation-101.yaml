@@ -9,12 +9,12 @@ payloads:
   windows_powershell:
     setup: "Set-Content -Path 'secret.txt' -Value 'Key=789'"
     task: "Find the file named 'secret.txt' and output its contents to the console."
-    validation: "($LASTEXITCODE -eq 0) -and (Get-Content secret.txt -ErrorAction SilentlyContinue | Select-String '789')"
+    validation: "(Get-Content secret.txt -ErrorAction SilentlyContinue | Select-String '789')"
     hint: "Use 'ls' to list files and 'Get-Content' to read them."
   windows_pwsh:
     setup: "Set-Content -Path 'secret.txt' -Value 'Key=789'"
     task: "Find the file named 'secret.txt' and output its contents to the console."
-    validation: "($LASTEXITCODE -eq 0) -and (Get-Content secret.txt -ErrorAction SilentlyContinue | Select-String '789')"
+    validation: "(Get-Content secret.txt -ErrorAction SilentlyContinue | Select-String '789')"
     hint: "Use 'ls' and 'cat' (alias for Get-Content)."
   unix_bash:
     setup: "echo 'Key=789' > secret.txt"
@@ -26,3 +26,4 @@ payloads:
     task: "Find the file named 'secret.txt' and output its contents to the console."
     validation: "grep -q '789' secret.txt"
     hint: "Use 'ls' and 'cat'."
+

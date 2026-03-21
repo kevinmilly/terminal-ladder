@@ -24,6 +24,18 @@ store = StateStore()
 def get_mission_path(mission_id: str) -> Path:
     return Path(__file__).parent / "missions" / f"{mission_id}.yaml"
 
+def get_next_mission_id() -> Optional[str]:
+    """Find the first incomplete mission ID."""
+    mission_dir = Path(__file__).parent / "missions"
+    profile = store.get_profile()
+    completed = profile.completed_missions if profile else []
+    
+    for m_file in sorted(mission_dir.glob("*.yaml")):
+        m_id = m_file.stem
+        if m_id not in completed:
+            return m_id
+    return None
+
 @app.callback(invoke_without_command=True)
 def main(ctx: typer.Context):
     """Initial check for onboarding."""
@@ -31,17 +43,27 @@ def main(ctx: typer.Context):
         profile = store.get_profile()
         if not profile:
             if run_onboarding(store):
-                run("navigation-101")
+                # Trigger the first mission
+                ctx.invoke(run_command, mission_id="navigation-101")
         else:
             console.print(Panel(
                 f"[bold green]Welcome back, {profile.name}![/bold green]\n"
                 f"Completed: [bold blue]{store.get_completed_count()}[/bold blue] missions.",
                 title="Terminal Ladder"
             ))
-            console.print("\n[dim]Type 'terminal-ladder list' to see all missions.[/dim]")
+            
+            next_id = get_next_mission_id()
+            if next_id:
+                if Confirm.ask(f"Ready to tackle the next mission: [bold cyan]{next_id}[/bold cyan]?", default=True):
+                    ctx.invoke(run_command, mission_id=next_id)
+                else:
+                    ctx.invoke(list_missions)
+            else:
+                console.print("[bold green]You've completed all available missions! Bravo![/bold green]")
+                ctx.invoke(list_missions)
 
-@app.command()
-def info():
+@app.command("info")
+def info_command():
     """Show platform and shell information."""
     info = get_platform_info()
     console.print(Panel(
@@ -51,8 +73,8 @@ def info():
         title="Environment Detection"
     ))
 
-@app.command()
-def run(mission_id: Annotated[str, typer.Argument()] = "navigation-101"):
+@app.command("run")
+def run_command(mission_id: Annotated[str, typer.Argument()] = "navigation-101"):
     """Run a mission with optional hints and scoring."""
     mission_path = get_mission_path(mission_id)
     if not mission_path.exists():
@@ -87,7 +109,7 @@ def run(mission_id: Annotated[str, typer.Argument()] = "navigation-101"):
 
         while True:
             console.print("\n[bold yellow]Entering Lab...[/bold yellow]")
-            console.print("[dim]Type 'exit' when you are done to submit for validation.[/dim]\n")
+            console.print("[dim]Type 'exit' to submit for validation or get a hint if you're stuck.[/dim]\n")
 
             start_time = time.time()
             if info["platform"] == Platform.WINDOWS:
@@ -128,8 +150,8 @@ def run(mission_id: Annotated[str, typer.Argument()] = "navigation-101"):
                     console.print("[yellow]Mission abandoned.[/yellow]")
                     break
 
-@app.command()
-def list():
+@app.command("list")
+def list_missions():
     """List available missions."""
     mission_dir = Path(__file__).parent / "missions"
     profile = store.get_profile()
@@ -143,8 +165,8 @@ def list():
             status = "[green]✔[/green]" if m_id in completed else "[dim]○[/dim]"
             console.print(f"{status} {m_id: <20} - {mission.title}")
 
-@app.command()
-def status():
+@app.command("status")
+def status_command():
     """Show your progress and rank."""
     profile = store.get_profile()
     if not profile:
@@ -162,3 +184,4 @@ def status():
 
 if __name__ == "__main__":
     app()
+

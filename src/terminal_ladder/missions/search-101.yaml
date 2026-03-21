@@ -13,7 +13,7 @@ payloads:
       $content += 102..200 | ForEach-Object { "LOG_ENTRY_$_: INFO - System OK" }
       Set-Content -Path 'system.log' -Value $content
     task: "Find the line containing 'DATABASE_FAILURE' in 'system.log'."
-    validation: "($LASTEXITCODE -eq 0) -and (Select-String -Path system.log -Pattern 'DATABASE_FAILURE')"
+    validation: "(Select-String -Path system.log -Pattern 'DATABASE_FAILURE')"
     hint: "Use 'Select-String' to search for text in files."
   unix:
     setup: |
@@ -23,3 +23,4 @@ payloads:
     task: "Find the line containing 'DATABASE_FAILURE' in 'system.log'."
     validation: "grep 'DATABASE_FAILURE' system.log"
     hint: "Use 'grep' to search for patterns in files."
+
